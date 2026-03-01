@@ -1,0 +1,188 @@
+const mockGenerateQuizzes = (file) =&gt; {
+  return [
+    { id: 1, question: "What is the main topic of the document?" },
+    { id: 2, question: "Explain the key concept introduced." },
+    { id: 3, question: "List three important points mentioned." },
+    { id: 4, question: "What are the implications of the topic?" },
+    { id: 5, question: "Summarize the conclusion." },
+    { id: 6, question: "What questions remain unanswered?" },
+  ];
+};
+
+function App() {
+  const [email, setEmail] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [file, setFile] = useState(null);
+  const [quizzes, setQuizzes] = useState([]);
+  const [plan, setPlan] = useState("free");
+  const quizLimit = 5;
+
+  const handleLogin = (e) =&gt; {
+    e.preventDefault();
+    if (email.trim()) setLoggedIn(true);
+  };
+
+  const handleFileUpload = (e) =&gt; {
+    const uploadedFile = e.target.files[0];
+    if (!uploadedFile) return;
+    setFile(uploadedFile);
+
+    const generatedQuizzes = mockGenerateQuizzes(uploadedFile);
+    if (plan === "free" &amp;&amp; generatedQuizzes.length &gt; quizLimit) {
+      setQuizzes(generatedQuizzes.slice(0, quizLimit));
+    } else {
+      setQuizzes(generatedQuizzes);
+    }
+  };
+
+  return (
+    &lt;div className="min-h-screen bg-gray-50 text-gray-900 font-sans flex flex-col"&gt;
+      {!loggedIn ? (
+        &lt;div className="flex-grow flex items-center justify-center px-4"&gt;
+          &lt;form
+            onSubmit={handleLogin}
+            className="bg-white p-8 rounded shadow-md max-w-sm w-full"
+          &gt;
+            &lt;h1 className="text-3xl font-bold mb-6 text-center text-blue-700"&gt;
+              AI Learning Platform
+            
+            &lt;label htmlFor="email" className="block mb-2 font-semibold"&gt;
+              Email
+            &lt;/label&gt;
+            &lt;input
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              required
+              className="w-full p-3 border border-gray-300 rounded mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={email}
+              onChange={(e) =&gt; setEmail(e.target.value)}
+            /&gt;
+            &lt;button
+              type="submit"
+              className="w-full bg-blue-600 text-white py-3 rounded font-semibold hover:bg-blue-700 transition"
+            &gt;
+              Log In
+            &lt;/button&gt;
+          &lt;/form&gt;
+        
+      ) : (
+        &lt;&gt;
+          &lt;header className="bg-white shadow p-4 flex justify-between items-center"&gt;
+            &lt;h2 className="text-xl font-semibold"&gt;Welcome, {email}
+            &lt;button
+              onClick={() =&gt; {
+                setLoggedIn(false);
+                setEmail("");
+                setFile(null);
+                setQuizzes([]);
+                setPlan("free");
+              }}
+              className="text-red-600 hover:underline font-semibold"
+            &gt;
+              Logout
+            &lt;/button&gt;
+          &lt;/header&gt;
+
+          &lt;main className="max-w-5xl mx-auto p-6 flex-grow"&gt;
+            &lt;section className="mb-10"&gt;
+              &lt;h3 className="text-2xl font-semibold mb-4"&gt;Upload Homework, PDFs, or Notes
+              &lt;input
+                type="file"
+                onChange={handleFileUpload}
+                accept=".pdf,.doc,.docx,.txt"
+                className="mb-2"
+              /&gt;
+              {file &amp;&amp; (
+                &lt;p className="text-gray-600 text-sm"&gt;
+                  Uploaded file:{" "}
+                  &lt;span className="font-medium"&gt;{file.name}
+                <p></p>
+              )}
+            &lt;/section&gt;
+
+            &lt;section className="mb-14"&gt;
+              &lt;h3 className="text-2xl font-semibold mb-6"&gt;Generated Quiz Questions
+              {quizzes.length === 0 ? (
+                &lt;p className="text-gray-500"&gt;Upload a file to generate quiz questions.<p></p>
+              ) : (
+                &lt;div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3"&gt;
+                  {quizzes.map(({ id, question }) =&gt; (
+                    &lt;div
+                      key={id}
+                      className="bg-white p-5 rounded-lg shadow-md hover:shadow-xl transition cursor-pointer"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Quiz question: ${question}`}
+                    &gt;
+                      &lt;p className="font-medium text-gray-800"&gt;{question}<p></p>
+                    
+                  ))}
+                
+              )}
+              {plan === "free" &amp;&amp; quizzes.length === quizLimit &amp;&amp; (
+                &lt;p className="mt-4 text-red-600 font-semibold"&gt;
+                  Free plan limit reached. Upgrade to Pro for unlimited quizzes!
+                <p></p>
+              )}
+            &lt;/section&gt;
+
+            &lt;section className="bg-white p-8 rounded-lg shadow-md"&gt;
+              &lt;h3 className="text-3xl font-bold mb-8 text-center text-blue-700"&gt;
+                Pricing Plans
+              
+              &lt;div className="flex flex-col md:flex-row gap-8 justify-center"&gt;
+                &lt;div
+                  className={`flex-1 border rounded-lg p-6 text-center transition ${
+                    plan === "free"
+                      ? "border-blue-600 bg-blue-50"
+                      : "border-gray-300 bg-white"
+                  }`}
+                &gt;
+                  &lt;h4 className="text-xl font-semibold mb-2"&gt;Free Plan
+                  &lt;p className="mb-4"&gt;Limited quiz generations<p></p>
+                  &lt;p className="mb-6 font-bold text-3xl"&gt;$0<p></p>
+                  &lt;button
+                    onClick={() =&gt; setPlan("free")}
+                    className={`px-6 py-3 rounded font-semibold transition ${
+                      plan === "free"
+                        ? "bg-blue-600 text-white cursor-default"
+                        : "border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                    }`}
+                    disabled={plan === "free"}
+                  &gt;
+                    Selected
+                  &lt;/button&gt;
+                
+
+                &lt;div className="flex-1 border border-yellow-400 rounded-lg p-6 text-center bg-yellow-50 shadow-lg relative"&gt;
+                  &lt;div className="absolute top-0 right-0 bg-yellow-400 text-white text-xs font-bold px-3 py-1 rounded-bl-lg select-none"&gt;
+                    Premium
+                  
+                  &lt;h4 className="text-xl font-semibold mb-2"&gt;Pro Plan
+                  &lt;p className="mb-4"&gt;Unlimited quizzes &amp; advanced features<p></p>
+                  &lt;p className="mb-6 font-bold text-3xl"&gt;$19.99/month<p></p>
+                  &lt;a
+                    href="https://www.paypal.com/ncp/payment/75SZEQLJ4TGNN"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-block px-8 py-3 rounded font-semibold text-white bg-yellow-400 hover:bg-yellow-500 transition ${
+                      plan === "pro" ? "cursor-default" : ""
+                    }`}
+                    onClick={() =&gt; setPlan("pro")}
+                  &gt;
+                    Subscribe via PayPal
+                  
+                
+              
+            &lt;/section&gt;
+          &lt;/main&gt;
+
+          &lt;footer className="bg-white text-center p-4 border-t text-gray-500 text-sm"&gt;
+            © {new Date().getFullYear()} AI Learning Platform
+          &lt;/footer&gt;
+        &lt;/&gt;
+      )}
+    
+  );
+}
